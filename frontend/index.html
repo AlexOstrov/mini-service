@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="ng-2027">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Исполнение Новогодних желаний — сказочная мастерская</title>
+  <meta name="description" content="Портал желаний с личными кабинетами, сохранением желаний и планом их исполнения.">
+  <meta name="theme-color" content="#081a33" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='8' y='48' font-size='46'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("wish-theme");
+        document.documentElement.dataset.theme = saved === "wishes" ? "wishes" : "ng-2027";
+      } catch (error) {
+        document.documentElement.dataset.theme = "ng-2027";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="auth-mode">
+  <!-- Декоративная сказочная сцена -->
+  <div class="scene" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="aurora aurora-three"></div>
+    <div class="moon"></div>
+    <div class="stars" id="stars"></div>
+    <div class="sparkles" id="sparkles"></div>
+    <div class="snowfall" id="snowfall"></div>
+    <div class="horizon-glow"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" data-theme-glyph aria-hidden="true">❄</div>
+      <div class="brand-text">
+        <h1>Исполнение Новогодних желаний</h1>
+        <p class="tagline">Сказочная мастерская, где мечты обретают план</p>
+      </div>
+    </div>
+
+    <div class="header-tools">
+      <div class="theme-switch" id="themeSwitch" role="group" aria-label="Тема оформления">
+        <button type="button" class="theme-option" data-theme-value="ng-2027" aria-pressed="true">
+          <span class="theme-icon" aria-hidden="true">❄</span>
+          <span class="theme-label">НГ_2027</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-value="wishes" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">✦</span>
+          <span class="theme-label">Желания</span>
+        </button>
+      </div>
+
+      <div class="header-note" role="status">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">Данные хранятся на этом компьютере</span>
+      </div>
+
+      <div class="user-bar" id="userBar" hidden>
+        <button type="button" class="menu-btn" id="usersBtn" hidden>
+          <span aria-hidden="true">✦</span> Пользователи
+        </button>
+        <div class="user-chip" id="userChip">
+          <span class="user-avatar" id="userAvatar" aria-hidden="true">?</span>
+          <span class="user-meta">
+            <strong id="userLogin">—</strong>
+            <span id="userRole">—</span>
+          </span>
+        </div>
+        <button type="button" class="logout-btn" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
+  <main class="auth-screen" id="authScreen">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <aside class="auth-aside" aria-hidden="true">
+        <div class="auth-orb" data-theme-glyph aria-hidden="true">❄</div>
+        <span class="panel-kicker"><span class="kicker-star">✦</span> Личный кабинет</span>
+        <h2>Ваша книга<br>исполнений</h2>
+        <p>Каждый пользователь видит только собственные желания и ответы звёзд. Администратор портала следит за порядком и видит все заявки.</p>
+        <ul class="auth-points">
+          <li><span>✦</span> Пароль хранится только в виде защищённого хеша</li>
+          <li><span>✧</span> Первый зарегистрированный становится администратором</li>
+          <li><span>✦</span> Администратор может блокировать пользователей</li>
+        </ul>
+      </aside>
+
+      <div class="auth-main">
+        <div class="auth-tabs" role="tablist" aria-label="Вход и регистрация">
+          <button type="button" class="auth-tab is-active" id="loginTab" role="tab"
+                  aria-selected="true" aria-controls="loginPane">Вход</button>
+          <button type="button" class="auth-tab" id="registerTab" role="tab"
+                  aria-selected="false" aria-controls="registerPane">Регистрация</button>
+        </div>
+
+        <section class="auth-pane" id="loginPane" role="tabpanel" aria-labelledby="loginTab">
+          <h2 id="authTitle">С возвращением</h2>
+          <p class="auth-lead">Войдите, чтобы открыть свою книгу желаний.</p>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="field" id="loginLoginField">
+              <div class="field-top">
+                <label for="loginLogin">Логин</label>
+                <span class="limit">минимум 5 символов</span>
+              </div>
+              <div class="control">
+                <span class="control-icon" aria-hidden="true">✦</span>
+                <input id="loginLogin" name="login" type="text" maxlength="32"
+                       autocomplete="username" placeholder="Ваш логин" spellcheck="false">
+              </div>
+              <p class="field-error" id="loginLoginError" role="alert"></p>
+            </div>
+
+            <div class="field" id="loginPasswordField">
+              <div class="field-top">
+                <label for="loginPassword">Пароль</label>
+              </div>
+              <div class="control">
+                <span class="control-icon" aria-hidden="true">✧</span>
+                <input id="loginPassword" name="password" type="password" maxlength="128"
+                       autocomplete="current-password" placeholder="Ваш пароль">
+              </div>
+              <p class="field-error" id="loginPasswordError" role="alert"></p>
+            </div>
+
+            <p class="form-alert" id="loginAlert" role="alert" hidden></p>
+
+            <button type="submit" class="btn-magic auth-submit" id="loginBtn">
+              <span class="btn-shine" aria-hidden="true"></span>
+              <span class="btn-star" aria-hidden="true">✦</span>
+              <span class="btn-label">Войти в портал</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <p class="auth-switch">Ещё нет аккаунта?
+            <button type="button" class="link-btn" id="toRegister">Зарегистрироваться</button>
+          </p>
+        </section>
+
+        <section class="auth-pane" id="registerPane" role="tabpanel"
+                 aria-labelledby="registerTab" hidden>
+          <h2>Создать аккаунт</h2>
+          <p class="auth-lead">Придумайте логин и надёжный пароль — книга желаний ждёт вас.</p>
+          <p class="auth-note" id="adminNote">Проверяем, есть ли пользователи на портале…</p>
+
+          <form id="registerForm" class="auth-form" novalidate>
+            <div class="field" id="regLoginField">
+              <div class="field-top">
+                <label for="regLogin">Логин</label>
+                <span class="limit">5–32 символа</span>
+              </div>
+              <div class="control">
+                <span class="control-icon" aria-hidden="true">✦</span>
+                <input id="regLogin" name="login" type="text" maxlength="32"
+                       autocomplete="username" placeholder="Придумайте логин" spellcheck="false">
+              </div>
+              <p class="field-error" id="regLoginError" role="alert"></p>
+            </div>
+
+            <div class="field" id="regPasswordField">
+              <div class="field-top">
+                <label for="regPassword">Пароль</label>
+                <span class="limit">8+ · заглавная · спецзнак</span>
+              </div>
+              <div class="control">
+                <span class="control-icon" aria-hidden="true">✧</span>
+                <input id="regPassword" name="password" type="password" maxlength="128"
+                       autocomplete="new-password" placeholder="Например, WishStar!2026">
+              </div>
+              <p class="field-error" id="regPasswordError" role="alert"></p>
+            </div>
+
+            <div class="field" id="regCaptchaField">
+              <div class="field-top">
+                <label for="regCaptcha">Защита от ботов</label>
+                <span class="limit">смесь букв и цифр · 7+</span>
+              </div>
+              <div class="captcha-panel">
+                <div class="captcha-image" id="captchaImage" aria-live="polite"></div>
+                <div class="captcha-side">
+                  <button type="button" class="captcha-refresh" id="captchaRefresh">
+                    <span aria-hidden="true">↻</span> Обновить
+                  </button>
+                  <div class="control">
+                    <span class="control-icon" aria-hidden="true">✧</span>
+                    <input id="regCaptcha" name="captcha" type="text" maxlength="12"
+                           autocomplete="off" autocapitalize="characters" spellcheck="false"
+                           placeholder="Код с картинки">
+                  </div>
+                </div>
+              </div>
+              <p class="field-error" id="regCaptchaError" role="alert"></p>
+            </div>
+
+            <p class="form-alert" id="registerAlert" role="alert" hidden></p>
+
+            <button type="submit" class="btn-magic auth-submit" id="registerBtn">
+              <span class="btn-shine" aria-hidden="true"></span>
+              <span class="btn-star" aria-hidden="true">✦</span>
+              <span class="btn-label">Создать аккаунт</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <p class="auth-switch">Уже есть аккаунт?
+            <button type="button" class="link-btn" id="toLogin">Войти</button>
+          </p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ОСНОВНОЙ ПОРТАЛ -->
+  <main class="layout" id="appLayout" hidden>
+    <!-- ЛЕВЫЙ ФРЕЙМ: форма -->
+    <section class="panel form-panel" aria-labelledby="formTitle">
+      <div class="panel-head">
+        <span class="panel-kicker"><span class="kicker-star">✦</span> Шаг первый</span>
+        <h2 id="formTitle">Загадайте желание</h2>
+        <p class="panel-lead">Опишите мечту так, будто она уже рядом. Чем яснее просьба — тем точнее маршрут от звёзд.</p>
+      </div>
+
+      <form id="wishForm" novalidate>
+        <div class="field" id="nameField">
+          <div class="field-top">
+            <label for="name">Ваше имя</label>
+            <span class="limit">3–20 символов</span>
+          </div>
+          <div class="control">
+            <span class="control-icon" aria-hidden="true">✦</span>
+            <input id="name" name="name" type="text" minlength="3" maxlength="20"
+                   placeholder="Как к вам обращаться?" autocomplete="name" spellcheck="false">
+          </div>
+          <div class="field-meta">
+            <span class="field-hint">Так к вам обратятся звёзды</span>
+            <span class="counter" id="nameCounter">0 / 20</span>
+          </div>
+          <p class="field-error" id="nameError" role="alert"></p>
+        </div>
+
+        <div class="field field-grow" id="wishField">
+          <div class="field-top">
+            <label for="wish">Запрос желания</label>
+            <span class="limit">20–2000 символов</span>
+          </div>
+          <div class="control control-textarea">
+            <textarea id="wish" name="wish" minlength="20" maxlength="2000" spellcheck="false"
+                      placeholder="Например: «Хочу выучить итальянский язык и через год заказать ужин в Риме, объясняясь без переводчика»…"></textarea>
+          </div>
+          <div class="field-meta">
+            <span class="field-hint">Детали, сроки и чувства делают желание живым</span>
+            <span class="counter" id="wishCounter">0 / 2000</span>
+          </div>
+          <p class="field-error" id="wishError" role="alert"></p>
+        </div>
+
+        <div class="journey" aria-label="Как работает сервис">
+          <div class="journey-step">
+            <span class="journey-num" aria-hidden="true">1</span>
+            <div class="journey-copy">
+              <strong>Регистрация</strong>
+              <p>Желание получает номер и сохраняется в SQLite.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="journey-num" aria-hidden="true">2</span>
+            <div class="journey-copy">
+              <strong>Прогноз</strong>
+              <p>Звёздная мастерская составляет маршрут.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="journey-num" aria-hidden="true">3</span>
+            <div class="journey-copy">
+              <strong>Решение</strong>
+              <p>Откройте строку таблицы и прочитайте план.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-zone">
+          <button type="submit" class="btn-magic" id="submitBtn">
+            <span class="btn-shine" aria-hidden="true"></span>
+            <span class="btn-star" aria-hidden="true">✦</span>
+            <span class="btn-label">Исполнить желание</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <p class="submit-note">Желание сохранится на этом компьютере и отправится в звёздную мастерскую.</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ПРАВЫЙ ФРЕЙМ: таблица -->
+    <section class="panel table-panel" aria-labelledby="tableTitle">
+      <header class="table-head">
+        <div>
+          <span class="panel-kicker"><span class="kicker-star">✧</span> Книга исполнений</span>
+          <h2 id="tableTitle">Ваши желания</h2>
+          <p class="table-subtitle" id="tableSubtitle">Личная коллекция желаний и решений</p>
+        </div>
+        <div class="stats" aria-label="Статистика желаний">
+          <div class="stat">
+            <span class="stat-value" id="totalCount">0</span>
+            <span class="stat-label">всего</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat">
+            <span class="stat-value" id="solvedCount">0</span>
+            <span class="stat-label">исполнено</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="table-scroll is-empty" id="tableScroll">
+        <table id="wishTable" hidden>
+          <thead>
+            <tr>
+              <th class="col-num">№</th>
+              <th class="col-name">Имя</th>
+              <th class="col-owner" id="ownerHead" hidden>Пользователь</th>
+              <th class="col-status">Статус</th>
+              <th class="col-wish">Желание</th>
+            </tr>
+          </thead>
+          <tbody id="wishBody"></tbody>
+        </table>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-orb" data-theme-glyph aria-hidden="true">❄</div>
+          <h3 id="emptyTitle">Книга пока пуста</h3>
+          <p id="emptyText">Загадайте первое желание — и оно появится здесь, под светом звёзд.</p>
+        </div>
+      </div>
+
+      <footer class="table-foot">
+        <span class="foot-hint">
+          <span class="foot-star" aria-hidden="true">✦</span>
+          Нажмите на строку со статусом «решение», чтобы открыть полное решение.
+        </span>
+        <span class="quota-note" id="quotaNote" title="Дневной лимит обращений к LLM"></span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Затемнение под панелями -->
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <div class="drawer-scrim" id="usersScrim"></div>
+
+  <!-- ВЫДВИЖНАЯ ПАНЕЛЬ ДЕТАЛИЗАЦИИ -->
+  <aside class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="true"
+         aria-labelledby="detailTitle" aria-hidden="true" inert>
+    <div class="drawer-confetti" id="confetti" aria-hidden="true"></div>
+    <button type="button" class="drawer-close" id="drawerClose" aria-label="Закрыть панель решения">✕</button>
+
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <div class="drawer-ornament" aria-hidden="true">✦ ✧ ✦</div>
+        <span class="panel-kicker" id="detailNumber">Желание № 0</span>
+        <h2 id="detailTitle">Решение звёзд</h2>
+        <p class="drawer-for">Для <strong id="detailName">—</strong></p>
+        <p class="drawer-date" id="detailDate"></p>
+      </div>
+
+      <div class="detail-block wish-detail">
+        <h3>Загаданное желание</h3>
+        <p id="detailWish"></p>
+      </div>
+
+      <div class="detail-block solution-detail">
+        <h3><span aria-hidden="true">✦</span> Решение исполнения <span aria-hidden="true">✦</span></h3>
+        <div class="solution-text" id="detailSolution"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <span class="drawer-footer-label">Статус</span>
+        <span class="badge badge-solution"><span class="badge-dot"></span>решение</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ВЫДВИЖНАЯ ПАНЕЛЬ АДМИНИСТРАТОРА -->
+  <aside class="users-drawer" id="usersDrawer" role="dialog" aria-modal="true"
+         aria-labelledby="usersTitle" aria-hidden="true" inert>
+    <button type="button" class="drawer-close" id="usersClose" aria-label="Закрыть список пользователей">✕</button>
+    <div class="drawer-inner users-inner">
+      <div class="drawer-head users-head">
+        <div class="drawer-ornament" aria-hidden="true">✦ ✧ ✦</div>
+        <span class="panel-kicker">Администрирование</span>
+        <h2 id="usersTitle">Пользователи</h2>
+        <p class="users-lead">Блокировка сразу завершает все сессии пользователя. Назначить администратором можно любого участника портала.</p>
+        <span class="users-count" id="usersCount">0 участников</span>
+      </div>
+      <div class="users-list" id="usersList" aria-live="polite">
+        <p class="users-loading">Загружаем список участников…</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast-zone" id="toastZone" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

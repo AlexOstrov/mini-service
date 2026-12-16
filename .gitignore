@@ -1,0 +1,18 @@
+# Секреты и локальные данные
+.env
+.secrets
+backend/wishes.db
+backend/wishes.db-wal
+backend/wishes.db-shm
+
+# Python
+__pycache__/
+*.pyc
+
+# Артефакты тестов
+tests/ui-artifacts/
+tests/backend-test-log.txt
+
+# Локальные архивы и скриншоты-артефакты
+mini-service-portal.zip
+/screen_*.png
